@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label vs Field Hover Testbed — CON-7655</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">CQ</span>
+      <span class="brand-text">Label vs Field Hover Testbed</span>
+    </div>
+    <span class="ticket-chip">CON-7655</span>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- =========================================================
+       LEFT: the form under test
+       ========================================================= -->
+  <section class="panel">
+
+    <div class="panel-head">
+      <h1>Object Configuration</h1>
+      <p>Each dropdown arrow appears <strong>only while the mouse is over the field itself</strong>.
+         Hovering the field's name does nothing — which is exactly the bug this page detects.</p>
+    </div>
+
+    <!-- ---------- Scenario 1: main repro, <label for> ---------- -->
+    <div class="scenario" id="scenario-1">
+      <div class="scenario-head">
+        <span class="scenario-num">1</span>
+        <div>
+          <h2>Hover dropdown — <code>&lt;label for&gt;</code></h2>
+          <p class="scenario-note">The main CON-7655 repro. Mirrors the swpmodules shape.</p>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" id="lbl-primary" for="primary-object-type">Primary Object Type</label>
+        <div class="field-wrap" data-field="Primary Object Type">
+          <input type="text" id="primary-object-type" class="field-input" readonly
+                 placeholder="Select an option" autocomplete="off" value="">
+          <button type="button" class="dropdown-arrow" id="ocp-dropdown-icon"
+                  data-opens="primary-object-type-options"
+                  aria-label="Open Primary Object Type options" tabindex="-1">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <ul class="dropdown-list" id="primary-object-type-options" role="listbox" hidden>
+            <li role="option" data-value="Account">Account</li>
+            <li role="option" data-value="Contact">Contact</li>
+            <li role="option" data-value="Opportunity">Opportunity</li>
+            <li role="option" data-value="Work Order">Work Order</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- Scenario 2: aria-labelledby ---------- -->
+    <div class="scenario" id="scenario-2">
+      <div class="scenario-head">
+        <span class="scenario-num">2</span>
+        <div>
+          <h2>Hover dropdown — <code>aria-labelledby</code></h2>
+          <p class="scenario-note">Same bug, different wiring. The fix checks this path too.</p>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label" id="lbl-secondary">Secondary Object Type</span>
+        <div class="field-wrap" data-field="Secondary Object Type">
+          <input type="text" id="secondary-object-type" class="field-input" readonly
+                 aria-labelledby="lbl-secondary" placeholder="Select an option" autocomplete="off" value="">
+          <button type="button" class="dropdown-arrow" id="sec-dropdown-icon"
+                  data-opens="secondary-object-type-options"
+                  aria-label="Open Secondary Object Type options" tabindex="-1">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <ul class="dropdown-list" id="secondary-object-type-options" role="listbox" hidden>
+            <li role="option" data-value="Asset">Asset</li>
+            <li role="option" data-value="Case">Case</li>
+            <li role="option" data-value="Invoice">Invoice</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- Scenario 3: nested group ---------- -->
+    <div class="scenario" id="scenario-3">
+      <div class="scenario-head">
+        <span class="scenario-num">3</span>
+        <div>
+          <h2>Hover dropdown inside a nested group</h2>
+          <p class="scenario-note">Build this one as a ContextQA <em>step group</em> — that is where the regression lived.</p>
+        </div>
+      </div>
+
+      <fieldset class="group-box">
+        <legend>Advanced Mapping</legend>
+        <div class="field-row">
+          <label class="field-label" id="lbl-mapping" for="mapping-object-type">Mapping Object Type</label>
+          <div class="field-wrap" data-field="Mapping Object Type">
+            <input type="text" id="mapping-object-type" class="field-input" readonly
+                   placeholder="Select an option" autocomplete="off" value="">
+            <button type="button" class="dropdown-arrow" id="map-dropdown-icon"
+                    data-opens="mapping-object-type-options"
+                    aria-label="Open Mapping Object Type options" tabindex="-1">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+            </button>
+            <ul class="dropdown-list" id="mapping-object-type-options" role="listbox" hidden>
+              <li role="option" data-value="One to One">One to One</li>
+              <li role="option" data-value="One to Many">One to Many</li>
+              <li role="option" data-value="Lookup">Lookup</li>
+            </ul>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- ---------- Scenario 4: control — type + value check ---------- -->
+    <div class="scenario control" id="scenario-4">
+      <div class="scenario-head">
+        <span class="scenario-num ctrl">4</span>
+        <div>
+          <h2>Control — type &amp; value check on labelled fields</h2>
+          <p class="scenario-note">Must keep working exactly as before the fix.</p>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" id="lbl-account-name" for="account-name">Account Name</label>
+        <div class="field-wrap plain" data-field="Account Name">
+          <input type="text" id="account-name" class="field-input" placeholder="Type a name" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" id="lbl-account-number" for="account-number">Account Number</label>
+        <div class="field-wrap plain" data-field="Account Number">
+          <input type="text" id="account-number" class="field-input" readonly value="ACC-100294">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" id="lbl-record-status" for="record-status">Record Status</label>
+        <div class="field-wrap plain" data-field="Record Status">
+          <select id="record-status" class="field-input native-select">
+            <option value="">Select an option</option>
+            <option value="Draft">Draft</option>
+            <option value="Active">Active</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- Scenario 5: control — click by button text ---------- -->
+    <div class="scenario control" id="scenario-5">
+      <div class="scenario-head">
+        <span class="scenario-num ctrl">5</span>
+        <div>
+          <h2>Control — click a button by its text</h2>
+          <p class="scenario-note">Buttons have no label element, so this behaviour must not change.</p>
+        </div>
+      </div>
+      <div class="button-row">
+        <button type="button" class="btn btn-ghost" id="btn-cancel">Cancel</button>
+        <button type="button" class="btn btn-secondary" id="btn-submit-request">Submit Request</button>
+      </div>
+    </div>
+
+    <!-- ---------- The trap ---------- -->
+    <div class="save-bar">
+      <p class="save-hint">
+        If a step heals onto the wrong element it usually lands here.
+        Any click on the commit button during a dropdown case means the run went wrong.
+      </p>
+      <button type="button" class="btn btn-primary" id="save">Save</button>
+    </div>
+
+    <div class="alert" id="save-banner" hidden>
+      <strong>The commit button was clicked.</strong>
+      A step healed onto the wrong element — this is the CON-7655 failure signature.
+    </div>
+
+  </section>
+
+  <!-- =========================================================
+       RIGHT: telemetry
+       ========================================================= -->
+  <aside class="sidebar">
+
+    <div class="verdict-card" id="verdict-card" data-state="pending">
+      <span class="verdict-label">Verdict</span>
+      <span class="verdict-value" id="verdict">PENDING</span>
+      <span class="verdict-reason" id="verdict-reason">No dropdown selected yet.</span>
+    </div>
+
+    <div class="card">
+      <h3>Live signals</h3>
+      <dl class="signals">
+        <dt>Last hover target</dt>
+        <dd id="hover-target">—</dd>
+
+        <dt>Hovers that rested on a name</dt>
+        <dd id="label-hover-count">0</dd>
+
+        <dt>Hovers that rested on a field</dt>
+        <dd id="field-hover-count">0</dd>
+
+        <dt>Arrow ever revealed</dt>
+        <dd id="arrow-shown">no</dd>
+
+        <dt>Dropdown ever opened</dt>
+        <dd id="dropdown-opened">no</dd>
+
+        <dt>Options selected</dt>
+        <dd id="selected-count">0</dd>
+
+        <dt>Commit button clicked</dt>
+        <dd id="save-clicked">no</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3>Selected values</h3>
+      <dl class="signals">
+        <!-- Deliberately abbreviated: these must NOT repeat a field's full
+             name anywhere else on the page, or a text=<Label> locator would
+             resolve to 2 elements and the bug would stop reproducing. -->
+        <dt>Primary obj. type</dt>
+        <dd id="val-primary">—</dd>
+        <dt>Secondary obj. type</dt>
+        <dd id="val-secondary">—</dd>
+        <dt>Mapping obj. type</dt>
+        <dd id="val-mapping">—</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Event log</h3>
+        <button type="button" class="btn btn-tiny" id="reset-state">Reset</button>
+      </div>
+      <ol class="event-log" id="event-log">
+        <li class="muted">Nothing yet.</li>
+      </ol>
+    </div>
+
+  </aside>
+
+</main>
+
+<footer class="footer">
+  <p>Static test page. No data leaves the browser. Dwell threshold for a counted hover: <code>250&nbsp;ms</code>.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
